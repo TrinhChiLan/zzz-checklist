@@ -1,0 +1,13 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+
+# Node (only needed if you use the maintenance script or a dev server)
+node_modules/
+npm-debug.log*

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://enka.network data:; connect-src https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none';">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#121214">
+  <meta name="description" content="Track the agents you own in Zenless Zone Zero. Click a portrait to mark it owned — your checklist is saved locally in your browser.">
+  <title>ZZZ Agent Collection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23121214'/%3E%3Cpath%20d='M15%2021h34L19%2043h30'%20fill='none'%20stroke='%23d9ff3f'%20stroke-width='6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#roster-panel">Skip to roster</a>
+
+  <div class="page">
+    <header class="app-header">
+      <div class="brand">
+        <p class="eyebrow">Zenless Zone Zero</p>
+        <h1>Agent Collection</h1>
+        <p class="subtitle">Tap a portrait to mark an agent as owned. Your archive is saved in this browser.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stats-top">
+          <span class="stats-label">Owned</span>
+          <strong id="owned-count" class="stats-count">— / —</strong>
+          <span id="owned-percent" class="stats-percent">—</span>
+        </div>
+        <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Collection progress">
+          <span id="progress-fill" class="progress-fill"></span>
+        </div>
+        <p id="showing-line" class="showing-line" hidden></p>
+      </div>
+    </header>
+
+    <main>
+      <div class="controls">
+        <div class="toolbar" role="group" aria-label="Checklist actions">
+          <button type="button" id="select-all" class="btn">Select all</button>
+          <button type="button" id="clear-all" class="btn">Clear all</button>
+          <button type="button" id="save-png" class="btn btn-primary">Save as PNG</button>
+        </div>
+
+        <section id="import-banner" class="import-banner" aria-labelledby="import-title" hidden>
+          <div class="import-copy">
+            <strong id="import-title">Shared links are turned off</strong>
+            <p>
+              Old <code>#owned=…</code> bookmarks are no longer read. Newer checklists are not shared or imported
+              with a link; your own checklist here is unchanged.
+            </p>
+          </div>
+          <div class="import-actions">
+            <button type="button" class="btn btn-sm btn-ghost" data-import-dismiss>Dismiss</button>
+          </div>
+        </section>
+
+        <section class="filters" aria-label="Roster filters">
+          <div class="filter-group" role="group" aria-label="Rank filter">
+            <button type="button" class="chip" data-rank-filter="all" aria-pressed="true">All <span class="chip-count" data-count="all">—</span></button>
+            <button type="button" class="chip" data-rank-filter="S" aria-pressed="false">S-Rank <span class="chip-count" data-count="S">—</span></button>
+            <button type="button" class="chip" data-rank-filter="A" aria-pressed="false">A-Rank <span class="chip-count" data-count="A">—</span></button>
+          </div>
+
+          <div class="filter-group filter-group-classes" role="group" aria-label="Class filter">
+            <button type="button" class="chip" data-class-filter="all" aria-pressed="true">All specialties</button>
+            <button type="button" class="chip" data-class-filter="Attack" aria-pressed="false">Attack <span class="chip-count" data-class-count="Attack">—</span></button>
+            <button type="button" class="chip" data-class-filter="Stun" aria-pressed="false">Stun <span class="chip-count" data-class-count="Stun">—</span></button>
+            <button type="button" class="chip" data-class-filter="Anomaly" aria-pressed="false">Anomaly <span class="chip-count" data-class-count="Anomaly">—</span></button>
+            <button type="button" class="chip" data-class-filter="Support" aria-pressed="false">Support <span class="chip-count" data-class-count="Support">—</span></button>
+            <button type="button" class="chip" data-class-filter="Defense" aria-pressed="false">Defense <span class="chip-count" data-class-count="Defense">—</span></button>
+            <button type="button" class="chip" data-class-filter="Rupture" aria-pressed="false">Rupture <span class="chip-count" data-class-count="Rupture">—</span></button>
+            <button type="button" class="chip" data-class-filter="Armorer" aria-pressed="false">Armorer <span class="chip-count" data-class-count="Armorer">—</span></button>
+          </div>
+
+          <div class="filter-group filter-group-elements" role="group" aria-label="Element filter">
+            <button type="button" class="chip" data-element-filter="all" aria-pressed="true">All elements</button>
+            <button type="button" class="chip" data-element-filter="Physical" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Physical</span> <span class="chip-count" data-element-count="Physical">—</span></button>
+            <button type="button" class="chip" data-element-filter="Fire" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Fire</span> <span class="chip-count" data-element-count="Fire">—</span></button>
+            <button type="button" class="chip" data-element-filter="Ice" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Ice</span> <span class="chip-count" data-element-count="Ice">—</span></button>
+            <button type="button" class="chip" data-element-filter="Elec" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Electric</span> <span class="chip-count" data-element-count="Elec">—</span></button>
+            <button type="button" class="chip" data-element-filter="Ether" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Ether</span> <span class="chip-count" data-element-count="Ether">—</span></button>
+            <button type="button" class="chip" data-element-filter="Wind" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Wind</span> <span class="chip-count" data-element-count="Wind">—</span></button>
+            <button type="button" class="chip" data-element-filter="Lumen" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Lumiflux</span> <span class="chip-count" data-element-count="Lumen">—</span></button>
+          </div>
+
+          <button type="button" class="chip chip-toggle" id="unowned-only" aria-pressed="false">Unowned only</button>
+          <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button>
+        </section>
+      </div>
+
+      <section id="roster-panel" class="roster-panel" aria-labelledby="roster-title" aria-busy="true" tabindex="-1">
+        <h2 id="roster-title" class="sr-only">Agent roster</h2>
+        <p id="roster-status" class="roster-status" role="status">Loading roster…</p>
+        <div id="roster-sections"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-title">No agents match these filters.</p>
+          <p class="empty-copy">Try a different rank, class, or element, or clear the filters to see the full roster.</p>
+          <button type="button" class="btn" id="empty-clear-filters">Clear filters</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p class="status-line">
+        <span id="data-status">Loading roster data…</span>
+        <button type="button" class="link-btn" id="refresh">Refresh</button>
+      </p>
+      <p class="footnote">
+        Data and portraits from <a href="https://enka.network" target="_blank" rel="noreferrer noopener">Enka.Network</a>.
+        Not affiliated with HoYoverse. Your checklist is saved locally.
+      </p>
+    </footer>
+  </div>
+
+  <dialog id="clear-dialog" class="dialog" aria-labelledby="clear-title" aria-describedby="clear-copy">
+    <form method="dialog">
+      <h2 id="clear-title">Clear your checklist?</h2>
+      <p id="clear-copy">This removes every owned agent from this browser. This can’t be undone.</p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" value="cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" value="confirm">Clear all</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <p id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  <noscript>
+    <p class="noscript">This checklist needs JavaScript to render the agent roster.</p>
+  </noscript>
+</body>
+</html>
