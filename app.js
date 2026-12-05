@@ -13,6 +13,9 @@
   });
 
   const OWNED_KEY = 'zzz_owned_ids';
+  const WANTED_KEY = 'zzz_wanted_ids';
+  const MINDSCAPE_KEY = 'zzz_mindscape_levels';
+  const SHOW_MINDSCAPE_KEY = 'zzz_mindscape_visible';
   const CACHE_KEY = 'zzz_roster_cache';
   const CACHE_VERSION = 2;
   const CACHE_TTL = 86400000;
@@ -20,6 +23,8 @@
   const IMAGE_TIMEOUT = 8000;
   const ID_RE = /^\d+$/;
   const ICON_RE = /^\/ui\/zzz\/[A-Za-z0-9_]+\.png$/;
+  const MINDSCAPE_MIN = 0;
+  const MINDSCAPE_MAX = 6;
   const RANKS = Object.freeze(['S', 'A']);
   // Canonical element keys used in data/storage; the UI shows ELEMENT_LABELS instead.
   const ELEMENTS = Object.freeze([
@@ -49,6 +54,7 @@
   });
   const HIDDEN_IDS = Object.freeze([]);
   const FONT_STACK = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+  const TAPE_ICON = 'data:image/png;base64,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';
 
   const EXPORT = Object.freeze({
     width: 1080,
@@ -84,7 +90,12 @@
     byId: new Map(),
     groups: { S: [], A: [] },
     owned: new Set(),
-    filters: { rank: 'all', role: 'all', element: 'all', unownedOnly: false },
+    wanted: new Set(),
+    mindscape: new Map(),
+    showMindscape: false,
+    tapeImage: null,
+    tapeImagePromise: null,
+    filters: { rank: 'all', role: 'all', element: 'all', status: 'all' },
     dataSource: 'loading',
     dataTs: 0,
     stale: false,
@@ -100,6 +111,8 @@
   let toastTimer = 0;
   let liveTimer = 0;
   let lastLive = '';
+  let suppressClickId = '';
+  let suppressClickUntil = 0;
 
   /* ------------------------------------------------------------------ *
    * Small helpers
@@ -176,6 +189,27 @@
     toast('Local storage is unavailable — progress will not be saved.');
   }
 
+  function mindscapeLevel(id) {
+    const level = state.mindscape.get(id);
+    return typeof level === 'number' ? level : 0;
+  }
+
+  function ensureTapeImage() {
+    if (state.tapeImagePromise) return state.tapeImagePromise;
+    state.tapeImagePromise = new Promise(function (resolve) {
+      const img = new Image();
+      img.onload = function () {
+        state.tapeImage = img;
+        resolve(img);
+      };
+      img.onerror = function () {
+        resolve(null);
+      };
+      img.src = TAPE_ICON;
+    });
+    return state.tapeImagePromise;
+  }
+
   /* ------------------------------------------------------------------ *
    * Storage
    * ------------------------------------------------------------------ */
@@ -199,6 +233,87 @@
     try {
       const ids = Array.from(state.owned).sort(numericCompare);
       window.localStorage.setItem(OWNED_KEY, JSON.stringify(ids));
+      return true;
+    } catch (error) {
+      warnStorage('write');
+      return false;
+    }
+  }
+
+  function readStoredWanted() {
+    try {
+      const raw = window.localStorage.getItem(WANTED_KEY);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.filter(function (id) {
+        return typeof id === 'string' && ID_RE.test(id);
+      }));
+    } catch (error) {
+      warnStorage('read');
+      return new Set();
+    }
+  }
+
+  function saveWanted() {
+    try {
+      const ids = Array.from(state.wanted).sort(numericCompare);
+      window.localStorage.setItem(WANTED_KEY, JSON.stringify(ids));
+      return true;
+    } catch (error) {
+      warnStorage('write');
+      return false;
+    }
+  }
+
+  function readStoredMindscape() {
+    const levels = new Map();
+    try {
+      const raw = window.localStorage.getItem(MINDSCAPE_KEY);
+      if (!raw) return levels;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return levels;
+      Object.keys(parsed).forEach(function (id) {
+        if (!ID_RE.test(id)) return;
+        const level = parsed[id];
+        if (typeof level === 'number' && Number.isInteger(level) &&
+          level >= MINDSCAPE_MIN && level <= MINDSCAPE_MAX) {
+          levels.set(id, level);
+        }
+      });
+      return levels;
+    } catch (error) {
+      warnStorage('read');
+      return new Map();
+    }
+  }
+
+  function saveMindscape() {
+    try {
+      const levels = {};
+      Array.from(state.mindscape.keys()).sort(numericCompare).forEach(function (id) {
+        levels[id] = state.mindscape.get(id);
+      });
+      window.localStorage.setItem(MINDSCAPE_KEY, JSON.stringify(levels));
+      return true;
+    } catch (error) {
+      warnStorage('write');
+      return false;
+    }
+  }
+
+  function readStoredShowMindscape() {
+    try {
+      return window.localStorage.getItem(SHOW_MINDSCAPE_KEY) === '1';
+    } catch (error) {
+      warnStorage('read');
+      return false;
+    }
+  }
+
+  function saveShowMindscape() {
+    try {
+      window.localStorage.setItem(SHOW_MINDSCAPE_KEY, state.showMindscape ? '1' : '0');
       return true;
     } catch (error) {
       warnStorage('write');
@@ -340,7 +455,7 @@
       state.groups[agent.rank].push(agent);
     });
 
-    pruneOwned();
+    pruneState();
 
     if (state.filters.element !== 'all' && !roster.some(function (agent) {
       return agent.element === state.filters.element;
@@ -360,15 +475,36 @@
     updateDataStatus();
   }
 
-  function pruneOwned() {
-    let removed = false;
+  function pruneState() {
+    if (!state.byId.size) return;
+    let ownedChanged = false;
+    let wantedChanged = false;
+    let mindscapeChanged = false;
+
     Array.from(state.owned).forEach(function (id) {
       if (!state.byId.has(id)) {
         state.owned.delete(id);
-        removed = true;
+        ownedChanged = true;
       }
     });
-    if (removed) saveOwned();
+
+    Array.from(state.wanted).forEach(function (id) {
+      if (!state.byId.has(id)) {
+        state.wanted.delete(id);
+        wantedChanged = true;
+      }
+    });
+
+    Array.from(state.mindscape.keys()).forEach(function (id) {
+      if (!state.byId.has(id) || !state.owned.has(id)) {
+        state.mindscape.delete(id);
+        mindscapeChanged = true;
+      }
+    });
+
+    if (ownedChanged) saveOwned();
+    if (wantedChanged) saveWanted();
+    if (mindscapeChanged) saveMindscape();
   }
 
   async function refreshRoster(options) {
@@ -491,19 +627,21 @@
   }
 
   function createCard(agent) {
-    const owned = state.owned.has(agent.id);
+    const wrap = document.createElement('div');
+    wrap.className = 'agent-card-wrap';
+    wrap.dataset.id = agent.id;
+    wrap.dataset.rank = agent.rank;
+    wrap.dataset.element = agent.element;
+
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'agent-card';
     card.dataset.id = agent.id;
     card.dataset.rank = agent.rank;
     card.dataset.element = agent.element;
-    card.classList.toggle('is-owned', owned);
-    card.setAttribute('aria-pressed', String(owned));
-    card.setAttribute('aria-label', cardLabel(agent, owned));
-    card.title = cardTitle(agent, owned);
 
     const img = document.createElement('img');
+    img.className = 'agent-portrait';
     img.src = DATA.imageBase + agent.icon;
     img.alt = '';
     img.width = 142;
@@ -516,18 +654,78 @@
     name.className = 'agent-name';
     name.textContent = agent.name;
 
-    card.append(img, name);
-    return card;
+    const mindscapeBadge = document.createElement('span');
+    mindscapeBadge.className = 'mindscape-badge';
+    mindscapeBadge.setAttribute('aria-hidden', 'true');
+
+    const wantBadge = document.createElement('span');
+    wantBadge.className = 'want-badge';
+    wantBadge.setAttribute('aria-hidden', 'true');
+
+    const tape = document.createElement('img');
+    tape.className = 'tape-icon';
+    tape.src = TAPE_ICON;
+    tape.alt = '';
+    tape.width = 16;
+    tape.height = 16;
+    tape.decoding = 'async';
+    tape.draggable = false;
+    tape.addEventListener('error', function () {
+      tape.hidden = true;
+    }, { once: true });
+
+    const wantText = document.createElement('span');
+    wantText.textContent = 'WANT';
+    wantBadge.append(tape, wantText);
+
+    card.append(img, name, mindscapeBadge, wantBadge);
+    wrap.append(card, createStepper(agent));
+    updateCardState(wrap, agent.id);
+    return wrap;
   }
 
-  function cardLabel(agent, owned) {
-    return agent.name + ', ' + agent.rank + '-Rank, ' + elementLabel(agent.element) + ', ' + agent.role +
+  function createStepper(agent) {
+    const stepper = document.createElement('div');
+    stepper.className = 'mindscape-stepper';
+    stepper.setAttribute('role', 'group');
+    stepper.setAttribute('aria-label', 'Mindscape Cinema for ' + agent.name);
+
+    const increase = document.createElement('button');
+    increase.type = 'button';
+    increase.className = 'ms-btn';
+    increase.dataset.mindscapeDelta = '1';
+    increase.textContent = '+';
+    increase.setAttribute('aria-label', 'Increase Mindscape Cinema for ' + agent.name);
+
+    const value = document.createElement('span');
+    value.className = 'ms-value';
+    value.setAttribute('aria-hidden', 'true');
+
+    const decrease = document.createElement('button');
+    decrease.type = 'button';
+    decrease.className = 'ms-btn';
+    decrease.dataset.mindscapeDelta = '-1';
+    decrease.textContent = '−';
+    decrease.setAttribute('aria-label', 'Decrease Mindscape Cinema for ' + agent.name);
+
+    stepper.append(increase, value, decrease);
+    return stepper;
+  }
+
+  function cardLabel(agent, owned, wanted, level, showMindscape) {
+    let text = agent.name + ', ' + agent.rank + '-Rank, ' + elementLabel(agent.element) + ', ' + agent.role +
       ', ' + (owned ? 'owned' : 'not owned');
+    if (owned && showMindscape) text += ', Mindscape Cinema ' + level;
+    if (wanted) text += ', WANT';
+    return text;
   }
 
-  function cardTitle(agent, owned) {
-    return agent.name + ' · ' + agent.rank + '-Rank · ' + elementLabel(agent.element) + ' · ' + agent.role +
+  function cardTitle(agent, owned, wanted, level, showMindscape) {
+    let text = agent.name + ' · ' + agent.rank + '-Rank · ' + elementLabel(agent.element) + ' · ' + agent.role +
       (owned ? ' · Owned' : ' · Not owned');
+    if (owned && showMindscape) text += ' · M' + level;
+    if (wanted) text += ' · WANT';
+    return text;
   }
 
   function elementLabel(key) {
@@ -542,20 +740,67 @@
     img.src = SILHOUETTE;
   }
 
-  function updateCardOwned(card, id) {
-    const agent = state.byId.get(id);
+  function updateCardState(wrap, id) {
+    if (!wrap) return;
+    const agent = state.byId.get(id || wrap.dataset.id);
     if (!agent) return;
-    const owned = state.owned.has(id);
+    const card = $('.agent-card', wrap);
+    if (!card) return;
+
+    const owned = state.owned.has(agent.id);
+    const wanted = state.wanted.has(agent.id);
+    const level = owned ? mindscapeLevel(agent.id) : 0;
+    const showMindscape = state.showMindscape;
+
+    wrap.classList.toggle('is-owned', owned);
+    wrap.classList.toggle('is-wanted', wanted);
     card.classList.toggle('is-owned', owned);
+    card.classList.toggle('is-wanted', wanted);
     card.setAttribute('aria-pressed', String(owned));
-    card.setAttribute('aria-label', cardLabel(agent, owned));
-    card.title = cardTitle(agent, owned);
+    card.setAttribute('aria-label', cardLabel(agent, owned, wanted, level, showMindscape));
+    card.title = cardTitle(agent, owned, wanted, level, showMindscape);
+
+    const mindscapeBadge = $('.mindscape-badge', wrap);
+    if (mindscapeBadge) {
+      mindscapeBadge.hidden = !owned || !showMindscape;
+      mindscapeBadge.textContent = 'M' + level;
+    }
+
+    const wantBadge = $('.want-badge', wrap);
+    if (wantBadge) wantBadge.hidden = !wanted;
+
+    const stepper = $('.mindscape-stepper', wrap);
+    if (stepper) {
+      stepper.hidden = !owned || !showMindscape;
+      const value = $('.ms-value', stepper);
+      const decrease = $('[data-mindscape-delta="-1"]', stepper);
+      const increase = $('[data-mindscape-delta="1"]', stepper);
+      if (value) value.textContent = 'M' + level;
+      if (decrease) decrease.disabled = level <= MINDSCAPE_MIN;
+      if (increase) increase.disabled = level >= MINDSCAPE_MAX;
+    }
   }
 
   function refreshAllCards() {
-    $all('.agent-card', els.sections).forEach(function (card) {
-      updateCardOwned(card, card.dataset.id);
+    $all('.agent-card-wrap', els.sections).forEach(function (wrap) {
+      updateCardState(wrap, wrap.dataset.id);
     });
+  }
+
+  function syncMindscapeToggle() {
+    if (!els.toggleMindscape) return;
+    els.toggleMindscape.setAttribute('aria-pressed', String(state.showMindscape));
+    els.toggleMindscape.title = state.showMindscape
+      ? 'Hide Mindscape levels'
+      : 'Show Mindscape levels';
+  }
+
+  function toggleMindscapeVisible() {
+    state.showMindscape = !state.showMindscape;
+    saveShowMindscape();
+    syncMindscapeToggle();
+    refreshAllCards();
+    announce(state.showMindscape ? 'Mindscape levels shown.' : 'Mindscape levels hidden.');
   }
 
   function updateFilterCounts() {
@@ -579,13 +824,37 @@
       }).length;
       el.textContent = String(count);
     });
+
+    updateStatusCounts();
+  }
+
+  function updateStatusCounts() {
+    const total = state.roster.length;
+    let selected = 0;
+    let wanted = 0;
+
+    state.owned.forEach(function (id) {
+      if (state.byId.has(id)) selected += 1;
+    });
+    state.wanted.forEach(function (id) {
+      if (state.byId.has(id)) wanted += 1;
+    });
+
+    setText('[data-status-count="all"]', String(total));
+    setText('[data-status-count="selected"]', String(selected));
+    setText('[data-status-count="wanted"]', String(wanted));
+    setText('[data-status-count="unowned"]', String(Math.max(0, total - selected)));
   }
 
   function updateCounts() {
     const total = state.roster.length;
     let owned = 0;
+    let wanted = 0;
     state.owned.forEach(function (id) {
       if (state.byId.has(id)) owned += 1;
+    });
+    state.wanted.forEach(function (id) {
+      if (state.byId.has(id)) wanted += 1;
     });
     const percentage = percent(owned, total);
 
@@ -597,25 +866,27 @@
     els.progressFill.style.width = (total ? percentage : 0) + '%';
 
     els.selectAll.disabled = total === 0 || owned === total;
-    els.clearAll.disabled = owned === 0;
+    els.clearAll.disabled = owned === 0 && wanted === 0;
     els.savePng.disabled = total === 0 || state.exporting;
 
     announce('Owned ' + owned + ' of ' + total + ' agents, ' + percentage + ' percent.');
-    return { owned: owned, total: total, percentage: percentage };
+    return { owned: owned, wanted: wanted, total: total, percentage: percentage };
   }
 
   function isFilterActive() {
     return state.filters.rank !== 'all' ||
       state.filters.role !== 'all' ||
       state.filters.element !== 'all' ||
-      state.filters.unownedOnly;
+      state.filters.status !== 'all';
   }
 
   function agentMatches(agent) {
     if (state.filters.rank !== 'all' && agent.rank !== state.filters.rank) return false;
     if (state.filters.role !== 'all' && agent.role !== state.filters.role) return false;
     if (state.filters.element !== 'all' && agent.element !== state.filters.element) return false;
-    if (state.filters.unownedOnly && state.owned.has(agent.id)) return false;
+    if (state.filters.status === 'selected' && !state.owned.has(agent.id)) return false;
+    if (state.filters.status === 'wanted' && !state.wanted.has(agent.id)) return false;
+    if (state.filters.status === 'unowned' && state.owned.has(agent.id)) return false;
     return true;
   }
 
@@ -623,10 +894,10 @@
     const counts = { S: 0, A: 0 };
     let visibleTotal = 0;
 
-    $all('.agent-card', els.sections).forEach(function (card) {
-      const agent = state.byId.get(card.dataset.id);
+    $all('.agent-card-wrap', els.sections).forEach(function (wrap) {
+      const agent = state.byId.get(wrap.dataset.id);
       const visible = Boolean(agent) && agentMatches(agent);
-      card.hidden = !visible;
+      wrap.hidden = !visible;
       if (visible) {
         visibleTotal += 1;
         counts[agent.rank] += 1;
@@ -653,6 +924,7 @@
     }
     els.clearFilters.hidden = !isFilterActive();
 
+    updateStatusCounts();
     const stats = updateCounts();
     if (isFilterActive() && stats.total > 0) {
       announce('Showing ' + visibleTotal + ' of ' + stats.total + ' agents. ' + stats.owned + ' owned.');
@@ -664,17 +936,49 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Owned state changes
+   * Progress changes
    * ------------------------------------------------------------------ */
 
   function toggleOwned(id) {
     if (!state.byId.has(id)) return;
-    if (state.owned.has(id)) state.owned.delete(id);
-    else state.owned.add(id);
+    if (state.owned.has(id)) {
+      state.owned.delete(id);
+      if (state.mindscape.delete(id)) saveMindscape();
+    } else {
+      state.owned.add(id);
+    }
     saveOwned();
-    const card = $('.agent-card[data-id="' + id + '"]', els.sections);
-    if (card) updateCardOwned(card, id);
+    const wrap = $('.agent-card-wrap[data-id="' + id + '"]', els.sections);
+    if (wrap) updateCardState(wrap, id);
     applyFilters();
+  }
+
+  function toggleWanted(id) {
+    const agent = state.byId.get(id);
+    if (!agent) return;
+    const wanted = !state.wanted.has(id);
+    if (wanted) state.wanted.add(id);
+    else state.wanted.delete(id);
+    saveWanted();
+    const wrap = $('.agent-card-wrap[data-id="' + id + '"]', els.sections);
+    if (wrap) updateCardState(wrap, id);
+    applyFilters();
+    const message = wanted ? agent.name + ' marked as Wanted.' : agent.name + ' no longer marked as Wanted.';
+    toast(message);
+    announce(message);
+  }
+
+  function adjustMindscape(id, delta) {
+    if (!state.owned.has(id) || !state.byId.has(id)) return;
+    const current = mindscapeLevel(id);
+    const next = Math.max(MINDSCAPE_MIN, Math.min(MINDSCAPE_MAX, current + delta));
+    if (next === current) return;
+    if (next === MINDSCAPE_MIN) state.mindscape.delete(id);
+    else state.mindscape.set(id, next);
+    saveMindscape();
+    const wrap = $('.agent-card-wrap[data-id="' + id + '"]', els.sections);
+    if (wrap) updateCardState(wrap, id);
+    announce(state.byId.get(id).name + ' Mindscape Cinema M' + next + '.');
   }
 
   function selectAllOwned() {
@@ -686,23 +990,35 @@
     toast('Selected all ' + state.roster.length + ' agents.');
   }
 
-  function clearAllOwned() {
+  function clearChecklist() {
     state.owned = new Set();
+    state.wanted = new Set();
+    state.mindscape = new Map();
     saveOwned();
+    saveWanted();
+    saveMindscape();
     refreshAllCards();
     applyFilters();
     toast('Checklist cleared.');
   }
 
   function openClearDialog() {
-    if (!state.owned.size) return;
-    els.clearCopy.textContent = 'This removes all ' + state.owned.size + ' owned agent' +
-      (state.owned.size === 1 ? '' : 's') + ' from this browser. This can’t be undone.';
+    const owned = state.owned.size;
+    const wanted = state.wanted.size;
+    if (owned === 0 && wanted === 0) return;
+
+    const parts = [];
+    if (owned) parts.push(owned + ' selected agent' + (owned === 1 ? '' : 's'));
+    if (wanted) parts.push(wanted + ' WANT mark' + (wanted === 1 ? '' : 's'));
+    els.clearCopy.textContent = 'This removes ' + parts.join(' and ') +
+      (owned ? ', including all Mindscape levels,' : '') +
+      ' from this browser. This can’t be undone.';
+
     if (typeof els.clearDialog.showModal === 'function') {
       els.clearDialog.returnValue = '';
       els.clearDialog.showModal();
     } else if (window.confirm('Clear the entire checklist? This can’t be undone.')) {
-      clearAllOwned();
+      clearChecklist();
     }
   }
 
@@ -734,9 +1050,18 @@
     if (!silent) applyFilters();
   }
 
-  function setUnownedOnly(value, silent) {
-    state.filters.unownedOnly = Boolean(value);
-    els.unownedOnly.setAttribute('aria-pressed', String(state.filters.unownedOnly));
+  function statusLabel(status) {
+    if (status === 'selected') return 'Selected';
+    if (status === 'wanted') return 'Wanted';
+    if (status === 'unowned') return 'Unowned';
+    return 'All agents';
+  }
+
+  function setStatusFilter(status, silent) {
+    state.filters.status = status;
+    $all('[data-status-filter]').forEach(function (chip) {
+      chip.setAttribute('aria-pressed', String(chip.dataset.statusFilter === status));
+    });
     if (!silent) applyFilters();
   }
 
@@ -744,7 +1069,7 @@
     setRankFilter('all', true);
     setRoleFilter('all', true);
     setElementFilter('all', true);
-    setUnownedOnly(false, true);
+    setStatusFilter('all', true);
     applyFilters();
   }
 
@@ -962,15 +1287,82 @@
   function filterSummaryText() {
     const parts = [];
     if (state.filters.rank !== 'all') parts.push(state.filters.rank + '-Rank');
-    if (state.filters.role !== 'all') parts.push(state.filters.role + ' class');
+    if (state.filters.role !== 'all') parts.push(state.filters.role + ' specialty');
     if (state.filters.element !== 'all') parts.push(elementLabel(state.filters.element));
-    if (state.filters.unownedOnly) parts.push('Unowned only');
+    if (state.filters.status !== 'all') parts.push(statusLabel(state.filters.status));
     return parts.join(' · ');
+  }
+
+  function drawTapeFallback(ctx, x, y, size) {
+    ctx.save();
+    ctx.fillStyle = '#d9ff3f';
+    roundRectPath(ctx, x, y, size, size, size * 0.22);
+    ctx.fill();
+    ctx.fillStyle = '#17171b';
+    roundRectPath(ctx, x + size * 0.2, y + size * 0.3, size * 0.6, size * 0.28, size * 0.08);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + size * 0.35, y + size * 0.67, size * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + size * 0.65, y + size * 0.67, size * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTapeIcon(ctx, x, y, size) {
+    if (state.tapeImage && state.tapeImage.complete && state.tapeImage.naturalWidth) {
+      ctx.drawImage(state.tapeImage, x, y, size, size);
+      return;
+    }
+    drawTapeFallback(ctx, x, y, size);
+  }
+
+  function drawMindscapeBadge(ctx, level, x, y) {
+    const text = 'M' + level;
+    ctx.save();
+    ctx.font = '700 9px ' + FONT_STACK;
+    const width = Math.ceil(ctx.measureText(text).width) + 12;
+    const height = 16;
+    roundRectPath(ctx, x, y, width, height, 8);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.74)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, x + 6, y + 11);
+    ctx.restore();
+  }
+
+  function drawWantBadge(ctx, right, y) {
+    const iconSize = 16;
+    const label = 'WANT';
+    ctx.save();
+    ctx.font = '800 11px ' + FONT_STACK;
+    const labelWidth = ctx.measureText(label).width;
+    const width = Math.ceil(4 + iconSize + 2 + labelWidth + 4);
+    const height = 21;
+    const x = right - width;
+    roundRectPath(ctx, x, y, width, height, 10.5);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(217, 255, 63, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    drawTapeIcon(ctx, x + 4, y + (height - iconSize) / 2, iconSize);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#d9ff3f';
+    ctx.fillText(label, x + 4 + iconSize + 2, y + 14.5);
+    ctx.restore();
   }
 
   function drawExportCard(ctx, agent, x, y) {
     const size = EXPORT.card;
     const owned = state.owned.has(agent.id);
+    const wanted = state.wanted.has(agent.id);
+    const level = owned ? mindscapeLevel(agent.id) : 0;
     const url = DATA.imageBase + agent.icon;
 
     ctx.save();
@@ -999,6 +1391,10 @@
     ctx.textAlign = 'left';
     const label = truncateText(ctx, agent.name, size - 14);
     ctx.fillText(label, x + 7, y + size - 9);
+
+    if (owned && state.showMindscape) drawMindscapeBadge(ctx, level, x + 6, y + 6);
+    if (wanted) drawWantBadge(ctx, x + size - 6, y + 6);
+
     ctx.restore();
 
     roundRectPath(ctx, x + 1, y + 1, size - 2, size - 2, EXPORT.radius - 1);
@@ -1180,9 +1576,12 @@
     els.savePng.disabled = true;
 
     try {
-      await preloadImages(agents, function (done, total) {
-        els.savePng.textContent = 'Saving… ' + done + '/' + total;
-      });
+      await Promise.all([
+        preloadImages(agents, function (done, total) {
+          els.savePng.textContent = 'Saving… ' + done + '/' + total;
+        }),
+        ensureTapeImage()
+      ]);
       const canvas = buildExportCanvas(groups);
       await downloadCanvas(canvas);
       toast('PNG saved.');
@@ -1213,8 +1612,8 @@
     els.showing = $('#showing-line');
     els.selectAll = $('#select-all');
     els.clearAll = $('#clear-all');
+    els.toggleMindscape = $('#toggle-mindscape');
     els.savePng = $('#save-png');
-    els.unownedOnly = $('#unowned-only');
     els.clearFilters = $('#clear-filters');
     els.importBanner = $('#import-banner');
     els.dataStatus = $('#data-status');
@@ -1230,14 +1629,42 @@
     els.sections.addEventListener('click', function (event) {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
+
+      const stepButton = target.closest('[data-mindscape-delta]');
+      if (stepButton && els.sections.contains(stepButton)) {
+        const wrap = stepButton.closest('.agent-card-wrap');
+        if (wrap) adjustMindscape(wrap.dataset.id, Number(stepButton.dataset.mindscapeDelta));
+        return;
+      }
+
       const card = target.closest('.agent-card');
       if (card && els.sections.contains(card)) {
-        toggleOwned(card.dataset.id);
+        const wrap = card.closest('.agent-card-wrap');
+        const id = wrap ? wrap.dataset.id : card.dataset.id;
+        if (suppressClickId === id && Date.now() < suppressClickUntil) {
+          suppressClickId = '';
+          suppressClickUntil = 0;
+          return;
+        }
+        toggleOwned(id);
       }
+    });
+
+    els.sections.addEventListener('contextmenu', function (event) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target.closest('.mindscape-stepper')) return;
+      const wrap = target.closest('.agent-card-wrap');
+      if (!wrap || !els.sections.contains(wrap)) return;
+      event.preventDefault();
+      suppressClickId = wrap.dataset.id;
+      suppressClickUntil = Date.now() + 600;
+      toggleWanted(wrap.dataset.id);
     });
 
     els.selectAll.addEventListener('click', selectAllOwned);
     els.clearAll.addEventListener('click', openClearDialog);
+    els.toggleMindscape.addEventListener('click', toggleMindscapeVisible);
     els.savePng.addEventListener('click', function () {
       void exportPng();
     });
@@ -1260,9 +1687,12 @@
       });
     });
 
-    els.unownedOnly.addEventListener('click', function () {
-      setUnownedOnly(!state.filters.unownedOnly);
+    $all('[data-status-filter]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        setStatusFilter(chip.dataset.statusFilter);
+      });
     });
+
     els.clearFilters.addEventListener('click', clearFilters);
     els.emptyClearFilters.addEventListener('click', clearFilters);
 
@@ -1273,7 +1703,7 @@
     });
 
     els.clearDialog.addEventListener('close', function () {
-      if (els.clearDialog.returnValue === 'confirm') clearAllOwned();
+      if (els.clearDialog.returnValue === 'confirm') clearChecklist();
     });
 
     els.refresh.addEventListener('click', function () {
@@ -1281,9 +1711,16 @@
     });
 
     window.addEventListener('storage', function (event) {
-      if (event.key !== OWNED_KEY && event.key !== null) return;
+      if (event.key !== OWNED_KEY && event.key !== WANTED_KEY &&
+        event.key !== MINDSCAPE_KEY && event.key !== SHOW_MINDSCAPE_KEY && event.key !== null) {
+        return;
+      }
       state.owned = readStoredOwned();
-      pruneOwned();
+      state.wanted = readStoredWanted();
+      state.mindscape = readStoredMindscape();
+      state.showMindscape = readStoredShowMindscape();
+      pruneState();
+      syncMindscapeToggle();
       refreshAllCards();
       applyFilters();
     });
@@ -1292,11 +1729,16 @@
   function init() {
     cacheElements();
     state.owned = readStoredOwned();
+    state.wanted = readStoredWanted();
+    state.mindscape = readStoredMindscape();
+    state.showMindscape = readStoredShowMindscape();
 
     bindEvents();
+    syncMindscapeToggle();
     renderSkeleton();
     updateDataStatus();
     retireLegacyShareHash();
+    void ensureTapeImage();
     void initRoster();
   }
 
@@ -1320,6 +1762,9 @@
       return {
         roster: state.roster.slice(),
         owned: Array.from(state.owned),
+        wanted: Array.from(state.wanted),
+        mindscape: Object.fromEntries(state.mindscape),
+        showMindscape: state.showMindscape,
         filters: Object.assign({}, state.filters),
         source: state.dataSource,
         loading: state.loading,
@@ -1330,7 +1775,10 @@
     },
     prepareExportCanvas: async function () {
       const groups = getVisibleGroups();
-      await preloadImages(groups.flatMap(function (group) { return group.agents; }));
+      await Promise.all([
+        preloadImages(groups.flatMap(function (group) { return group.agents; })),
+        ensureTapeImage()
+      ]);
       return buildExportCanvas(groups);
     }
   };

@@ -6,21 +6,20 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://enka.network data:; connect-src https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none';">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#121214">
-  <meta name="description" content="Track the agents you own in Zenless Zone Zero. Click a portrait to mark it owned — your checklist is saved locally in your browser.">
+  <meta name="description" content="Track the Zenless Zone Zero agents you selected, want, and have Mindscape Cinema levels for. Your checklist is saved locally and can be exported as a PNG.">
   <title>ZZZ Agent Collection</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23121214'/%3E%3Cpath%20d='M15%2021h34L19%2043h30'%20fill='none'%20stroke='%23d9ff3f'%20stroke-width='6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#roster-panel">Skip to roster</a>
-
   <div class="page">
     <header class="app-header">
       <div class="brand">
         <p class="eyebrow">Zenless Zone Zero</p>
         <h1>Agent Collection</h1>
-        <p class="subtitle">Tap a portrait to mark an agent as owned. Your archive is saved in this browser.</p>
+        <p class="subtitle">Tap a portrait to select an agent.</p>
       </div>
 
       <div class="stats">
@@ -41,6 +40,7 @@
         <div class="toolbar" role="group" aria-label="Checklist actions">
           <button type="button" id="select-all" class="btn">Select all</button>
           <button type="button" id="clear-all" class="btn">Clear all</button>
+          <button type="button" id="toggle-mindscape" class="btn btn-toggle" aria-pressed="false" title="Show Mindscape levels">Toggle Mindscape</button>
           <button type="button" id="save-png" class="btn btn-primary">Save as PNG</button>
         </div>
 
@@ -64,7 +64,7 @@
             <button type="button" class="chip" data-rank-filter="A" aria-pressed="false">A-Rank <span class="chip-count" data-count="A">—</span></button>
           </div>
 
-          <div class="filter-group filter-group-classes" role="group" aria-label="Class filter">
+          <div class="filter-group filter-group-classes" role="group" aria-label="Specialty filter">
             <button type="button" class="chip" data-class-filter="all" aria-pressed="true">All specialties</button>
             <button type="button" class="chip" data-class-filter="Attack" aria-pressed="false">Attack <span class="chip-count" data-class-count="Attack">—</span></button>
             <button type="button" class="chip" data-class-filter="Stun" aria-pressed="false">Stun <span class="chip-count" data-class-count="Stun">—</span></button>
@@ -86,7 +86,13 @@
             <button type="button" class="chip" data-element-filter="Lumen" aria-pressed="false"><span class="element-dot" aria-hidden="true"></span><span class="chip-label">Lumiflux</span> <span class="chip-count" data-element-count="Lumen">—</span></button>
           </div>
 
-          <button type="button" class="chip chip-toggle" id="unowned-only" aria-pressed="false">Unowned only</button>
+          <div class="filter-group filter-group-status" role="group" aria-label="Status filter">
+            <button type="button" class="chip" data-status-filter="all" aria-pressed="true">All agents <span class="chip-count" data-status-count="all">—</span></button>
+            <button type="button" class="chip" data-status-filter="selected" aria-pressed="false">Owned <span class="chip-count" data-status-count="selected">—</span></button>
+            <button type="button" class="chip" data-status-filter="wanted" aria-pressed="false">Wanted <span class="chip-count" data-status-count="wanted">—</span></button>
+            <button type="button" class="chip" data-status-filter="unowned" aria-pressed="false">Not Owned <span class="chip-count" data-status-count="unowned">—</span></button>
+          </div>
+
           <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button>
         </section>
       </div>
@@ -97,11 +103,24 @@
         <div id="roster-sections"></div>
         <div id="empty-state" class="empty-state" hidden>
           <p class="empty-title">No agents match these filters.</p>
-          <p class="empty-copy">Try a different rank, class, or element, or clear the filters to see the full roster.</p>
+          <p class="empty-copy">Try a different status, rank, specialty, or element, or clear the filters to see the full roster.</p>
           <button type="button" class="btn" id="empty-clear-filters">Clear filters</button>
         </div>
       </section>
     </main>
+
+    <details class="instructions" open>
+      <summary>
+        <span class="instructions-title">How to use</span>
+      </summary>
+      <ul class="instructions-list">
+        <li><strong>Click or tap</strong> a portrait to mark an agent as <strong>Owned</strong>; click again to deselect.</li>
+        <li><strong>Toggle Mindscape</strong> above to show and adjust Mindscape levels.</li>
+        <li><strong>Right-click</strong> an agent (or press <strong>Shift</strong>+<strong>F10</strong> while focused) to mark an agent as <strong>Wanted</strong></li>
+        <li>Use the <strong>status, rank, specialty, and element</strong> filters together to narrow the roster.</li>
+        <li><strong>Save as PNG</strong> exports the filtered view, including Mindscape levels when the toggle is on. Progress is saved locally.</li>
+      </ul>
+    </details>
 
     <footer class="app-footer">
       <p class="status-line">
@@ -110,6 +129,7 @@
       </p>
       <p class="footnote">
         Data and portraits from <a href="https://enka.network" target="_blank" rel="noreferrer noopener">Enka.Network</a>.
+        Tape icon via <a href="https://game8.co/games/Zenless-Zone-Zero/archives/460158" target="_blank" rel="noreferrer noopener">Game8</a>.
         Not affiliated with HoYoverse. Your checklist is saved locally.
       </p>
     </footer>
@@ -118,8 +138,8 @@
   <dialog id="clear-dialog" class="dialog" aria-labelledby="clear-title" aria-describedby="clear-copy">
     <form method="dialog">
       <h2 id="clear-title">Clear your checklist?</h2>
-      <p id="clear-copy">This removes every owned agent from this browser. This can’t be undone.</p>
-      <div class="dialog-actions">
+      <p id="clear-copy">This removes every selected agent, Mindscape level, and Wanted mark from this browser. This can’t be undone.</p>
+      <div class="dialog-actions">  z
         <button type="submit" class="btn" value="cancel">Cancel</button>
         <button type="submit" class="btn btn-danger" value="confirm">Clear all</button>
       </div>

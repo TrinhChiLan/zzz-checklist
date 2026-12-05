@@ -98,6 +98,86 @@ a {
   padding: 32px 0 48px;
 }
 
+/* ---------- Instructions ---------- */
+
+.instructions {
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.instructions summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.instructions summary::-webkit-details-marker {
+  display: none;
+}
+
+/* .instructions summary::before {
+  content: "+";
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #3a3a44;
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.instructions[open] summary::before {
+  content: "−";
+} */
+
+.instructions summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.instructions-hint {
+  margin-left: auto;
+  color: var(--muted-dim);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.instructions-list {
+  margin: 0;
+  padding: 0 20px 14px 40px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.instructions-list li + li {
+  margin-top: 4px;
+}
+
+.instructions-list strong {
+  color: var(--text);
+}
+
+.instructions-list em {
+  color: var(--accent);
+  font-style: normal;
+}
+
 /* ---------- Header ---------- */
 
 .app-header {
@@ -253,6 +333,17 @@ main {
   cursor: not-allowed;
 }
 
+.btn-toggle[aria-pressed="true"] {
+  border-color: rgba(217, 255, 63, 0.55);
+  background: rgba(217, 255, 63, 0.12);
+  color: var(--accent);
+}
+
+.btn-toggle[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: rgba(217, 255, 63, 0.8);
+  background: rgba(217, 255, 63, 0.18);
+}
+
 .btn-primary {
   border-color: transparent;
   background: var(--accent);
@@ -356,14 +447,6 @@ main {
 
 .chip[aria-pressed="true"] .chip-count {
   color: #eaffa0;
-}
-
-.chip-toggle {
-  border-style: dashed;
-}
-
-.chip-toggle[aria-pressed="true"] {
-  border-style: solid;
 }
 
 .element-dot {
@@ -556,9 +639,17 @@ main {
 
 /* ---------- Agent cards ---------- */
 
+.agent-card-wrap {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
 .agent-card {
   position: relative;
   display: block;
+  width: 100%;
+  height: 100%;
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
@@ -572,7 +663,7 @@ main {
   -webkit-tap-highlight-color: transparent;
 }
 
-.agent-card img {
+.agent-card .agent-portrait {
   display: block;
   width: 100%;
   height: 100%;
@@ -598,6 +689,52 @@ main {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
+.mindscape-badge,
+.want-badge {
+  position: absolute;
+  top: 5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.74);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mindscape-badge {
+  left: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.want-badge {
+  right: 5px;
+  gap: 2px;
+  height: 21px;
+  padding: 0 4px;
+  font-size: 11px;
+  border: 1px solid rgba(217, 255, 63, 0.5);
+  color: var(--accent);
+}
+
+.tape-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .agent-card.is-owned {
   border-color: var(--rank-s);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 20px -12px rgba(0, 0, 0, 0.9);
@@ -608,7 +745,7 @@ main {
   border-color: var(--rank-a);
 }
 
-.agent-card.is-owned img {
+.agent-card.is-owned .agent-portrait {
   filter: none;
 }
 
@@ -616,7 +753,7 @@ main {
   color: #fff;
 }
 
-.agent-card img.is-missing {
+.agent-card .agent-portrait.is-missing {
   filter: none;
   object-fit: contain;
   padding: 0;
@@ -627,18 +764,121 @@ main {
   outline-offset: 3px;
 }
 
+/* ---------- Mindscape stepper ---------- */
+
+.mindscape-stepper {
+  position: absolute;
+  top: 50%;
+  right: -5px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.88);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.96);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+}
+
+/* The pill is hover/keyboard-focus-only: it hides when the pointer leaves the
+   card, even if a click left focus on one of the stepper buttons. Pointer
+   clicks focus a button without matching :focus-visible, so only keyboard
+   focus should pin the pill open. */
+.agent-card-wrap.is-owned:hover .mindscape-stepper {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+@supports selector(:has(*)) {
+  .agent-card-wrap.is-owned:has(:focus-visible) .mindscape-stepper {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+/* Older browsers without :has() keep keyboard access through :focus-within.
+   They retain the old sticky behavior after a pointer click. */
+@supports not selector(:has(*)) {
+  .agent-card-wrap.is-owned:focus-within .mindscape-stepper {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ms-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ms-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ms-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.ms-value {
+  min-width: 22px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The hovered card stays raised and clickable while the pointer is on the pill. */
 @media (hover: hover) {
-  .agent-card:hover {
+  .agent-card-wrap:hover .agent-card {
     border-color: #4a4a55;
     transform: translateY(-2px) scale(1.01);
   }
 
-  .agent-card.is-owned:hover {
+  .agent-card-wrap.is-owned:hover .agent-card {
     border-color: var(--rank-s);
   }
 
-  .agent-card.is-owned[data-rank="A"]:hover {
+  .agent-card-wrap.is-owned[data-rank="A"]:hover .agent-card {
     border-color: var(--rank-a);
+  }
+}
+
+@media (hover: none) {
+  .agent-card-wrap.is-owned .mindscape-stepper {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
   }
 }
 
@@ -847,6 +1087,15 @@ main {
     padding: 8px 12px;
   }
 
+  .instructions summary {
+    padding: 11px 12px;
+  }
+
+  .instructions-list {
+    padding: 0 14px 12px 34px;
+    font-size: 12px;
+  }
+
   .roster-grid,
   .skeleton-grid {
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
@@ -854,19 +1103,39 @@ main {
   }
 
   .filter-group-elements,
-  .filter-group-classes {
+  .filter-group-classes,
+  .filter-group-status {
     min-width: 0;
     max-width: 100%;
   }
 
   .filter-group-elements .chip,
-  .filter-group-classes .chip {
+  .filter-group-classes .chip,
+  .filter-group-status .chip {
     flex: 0 0 auto;
   }
 
   .agent-card .agent-name {
     font-size: 11px;
     padding: 18px 6px 5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mindscape-badge {
+    padding: 0 2px;
+  }
+
+  .want-badge {
+    height: 18px;
+    padding: 0 3px;
+    gap: 2px;
+    font-size: 9.5px;
+  }
+
+  .tape-icon {
+    width: 13px;
+    height: 13px;
   }
 }
 
