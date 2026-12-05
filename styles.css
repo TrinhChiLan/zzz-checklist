@@ -101,6 +101,7 @@ a {
 /* ---------- Instructions ---------- */
 
 .instructions {
+  margin-top: 18px;
   margin-bottom: 18px;
   overflow: hidden;
   border: 1px solid var(--border);
